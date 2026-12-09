@@ -642,20 +642,20 @@ The binary and five-class networks were evaluated on the same 8,182 test records
 
 === Neural Networks Using Separate Input Groups
 
-Two additional neural network models are considered to investigate the predictive information provided by different groups of input variables. Both models use binary classification, with fatal and nonfatal crashes as the two output categories. The same training, validation, and test records should be used to allow a consistent comparison with the six-input binary model.
+Two additional neural network models are considered to investigate the predictive information provided by different groups of input variables. Both models use binary classification, with fatal and nonfatal crashes as the two output categories. Models 3 and 4 used different test record counts from Model 1. Their results are therefore described separately rather than treated as a controlled comparison of input groups.
 
 ==== Model 3: Environmental, Temporal, and Location Factors
 
 Model 3 used four input variables: weather conditions, lighting conditions, hour, and urban/rural conditions, to classify crash severity into two categories: fatal and other. The input features were encoded into numerical representations, and a weighted cross-entropy loss function was implemented to address class imbalance by assigning greater importance to the minority class. The neural network architecture consisted of two hidden layers with 64 and 32 neurons, respectively, using the Rectified Linear Unit (ReLU) activation function. The model was trained using Stochastic Gradient Descent (SGD) with a learning rate of 0.0003, a batch size of 32, and 100 epochs. Finally, the model's performance was evaluated using accuracy curves and confusion matrices to assess its classification performance for both severity categories.
 
-The training and validation losses decreased toward approximately 0.38. Although the reported training and validation accuracies were near 74.63%, fatal recall was 45.54% at the threshold used for those curves. This illustrates how overall accuracy can be dominated by the nonfatal class. The final test confusion matrix reports different class predictions.
+The training and validation losses decreased toward approximately 0.38. Although the reported training and validation accuracies were near 74.63%, fatal recall was 45.54% at the threshold used for those curves. This illustrates how overall accuracy can be dominated by the nonfatal class. Test performance for Model 3 is summarized by the confusion matrices below.
 
 #figure(
   image("figures/Model3_Binary_Training_rev2.png", width: 75%),
   caption: [(a) Training and validation loss curves, (b) training and validation accuracy curves, and (c) balanced accuracy and fatal-class recall of the neural network using environmental, temporal, and location factors as input features.],
 )
 
-The confusion matrices (Figure 22) show the final test predictions for fatal and nonfatal crashes. A confusion matrix compares the actual and predicted classes, where correctly classified observations are typically represented by the diagonal elements. The row and column class orders differ in this figure, so correct classifications appear in the upper-right and lower-left cells rather than on the usual diagonal. The count matrix shows the original confusion matrix, indicating that the test dataset is highly imbalanced, with 10,604 observations (97.43%) belonging to the Other class and only 280 observations (2.57%) belonging to the Fatal class. Among these observations, the model correctly classified 7,461 non-fatal crashes and 137 fatal crashes, while 3,143 non-fatal crashes were incorrectly classified as fatal and 143 fatal crashes were incorrectly classified as non-fatal. The normalized matrix presents the normalized confusion matrix, which illustrates the proportion of correctly and incorrectly classified observations within each class. The results show that the neural network correctly classified 70.4% of non-fatal crashes and 48.9% of fatal crashes. Overall, the neural network achieved an overall classification accuracy of 69.8%, correctly predicting 7,598 out of 10,884 observations. However, the balanced accuracy was 59.6%, representing the average classification accuracy across the Fatal and Other classes. These findings indicate that the model performed better in identifying non-fatal crashes than fatal crashes.
+The final test predictions for fatal and nonfatal crashes are summarized in the confusion matrices below. A confusion matrix compares the actual and predicted classes, where correctly classified observations are typically represented by the diagonal elements. The row and column class orders differ in this figure, so correct classifications appear in the upper-right and lower-left cells rather than on the usual diagonal. The count matrix shows the original confusion matrix, indicating that the test dataset is highly imbalanced, with 10,604 observations (97.43%) belonging to the Other class and only 280 observations (2.57%) belonging to the Fatal class. Among these observations, the model correctly classified 7,461 non-fatal crashes and 137 fatal crashes, while 3,143 non-fatal crashes were incorrectly classified as fatal and 143 fatal crashes were incorrectly classified as non-fatal. The normalized matrix presents the normalized confusion matrix, which illustrates the proportion of correctly and incorrectly classified observations within each class. The results show that the neural network correctly classified 70.4% of non-fatal crashes and 48.9% of fatal crashes. Overall test accuracy was 69.8% (7,598 of 10,884 crashes correctly classified). However, the balanced accuracy was 59.6%, representing the average classification accuracy across the Fatal and Other classes. These findings indicate that the model performed better in identifying non-fatal crashes than fatal crashes.
 
 #figure(
   image("figures/Group1_Combined_Confusion_Matrices.png", width: 113%),
@@ -666,14 +666,14 @@ The confusion matrices (Figure 22) show the final test predictions for fatal and
 
 Model 4 used two input variables, alcohol involvement and the total number of vehicles involved in a crash, to predict crash severity as either fatal or other. The input features were encoded into numerical representations, and a weighted cross-entropy loss function was implemented to address class imbalance by assigning greater importance to the minority class. The model was developed using a neural network with two hidden layers containing 64 and 32 neurons, respectively, both incorporating the Rectified Linear Unit (ReLU) activation function. Training was performed using Stochastic Gradient Descent (SGD) with a learning rate of 0.0003, a batch size of 32, and 100 training epochs. The model's classification performance was subsequently assessed through accuracy curves and confusion matrices to evaluate its ability to distinguish between the two severity categories.
 
-The training and validation losses decreased toward approximately 0.38. The reported training and validation accuracies were near 65.18%, but fatal recall remained at 64.6% in the corresponding training curves. In contrast, the final test confusion matrix reports detection of fatal crashes.
+The training and validation losses decreased toward approximately 0.38. The reported training and validation accuracies were near 65.18%. The plotted fatal recall varied during training and was near 64.6% at the final epoch. Test performance is summarized in the confusion matrices below.
 
 #figure(
   image("figures/Model4_Binary_Training_rev2.png", width: 75%),
   caption: [(a) Training and validation loss curves, (b) training and validation accuracy curves, and (c) balanced accuracy and fatal-class recall of the neural network using crash characteristics as input features.],
 )
 
-The test confusion matrix for Model 4 contains the test dataset consists of 10,952 observations, including 10,667 non-fatal crashes (97.40%) and only 285 fatal crashes (2.60%). Among these observations, the model correctly identified 7,008 non-fatal crashes and 193 fatal crashes, while 3,659 non-fatal crashes were incorrectly predicted as fatal and 92 fatal crashes were incorrectly classified as non-fatal. The normalized matrix shows that the model correctly classified 65.7% of non-fatal crashes and 67.7% of fatal crashes. Overall, Model 4 achieved an overall classification accuracy of 65.76%, correctly predicting 7,202 out of 10,952 observations, while the balanced accuracy was 66.7%, reflecting the average classification accuracy across the Fatal and Other classes. Fatal recall was 65.7% for Model 4 and 48.9% for Model 3, while nonfatal recall was 64.7% and 70.4%, respectively. Because the models used different test sets, this difference is descriptive and does not establish the effect of using two rather than four inputs.
+The Model 4 test set contained 10,952 crashes, including 10,667 nonfatal crashes (97.40%) and 285 fatal crashes (2.60%). Among these observations, the model correctly identified 7,008 non-fatal crashes and 193 fatal crashes, while 3,659 non-fatal crashes were incorrectly predicted as fatal and 92 fatal crashes were incorrectly classified as non-fatal. The normalized matrix shows that the model correctly classified 65.7% of non-fatal crashes and 67.7% of fatal crashes. For Model 4, test accuracy was 65.75% (7,201 of 10,952 crashes correctly classified), and balanced accuracy was 66.7%. Fatal recall was 67.7% for Model 4 and 48.9% for Model 3, while nonfatal recall was 65.7% and 70.4%, respectively. Because the models used different test sets, this difference is descriptive and does not establish the effect of using two rather than four inputs.
 
 #figure(
   image("figures/Model4_Confusion_Matrix_rev.png", width: 113%),
@@ -682,7 +682,7 @@ The test confusion matrix for Model 4 contains the test dataset consists of 10,9
 
 === Comparison of the Four Neural Network Models
 
-The comparison table reports results for all four neural networks. The binary networks show different trade-offs between fatal-crash detection and false alarms. Model 4 reported 67.7% fatal recall, compared with 48.9% for Model 3 and 25.9% for Model 1. However, these models were evaluated on different test sets, so the differences cannot be attributed only to the selected input variables. Model 2 used a five-class target and should be interpreted separately.
+The comparison table reports results for all four neural networks. The binary networks show different trade-offs between fatal-crash detection and false alarms. Fatal recall was 67.7% for Model 4, compared with 48.9% for Model 3 and 25.9% for Model 1. However, these models were evaluated on different test sets, so the differences cannot be attributed only to the selected input variables. Model 2 used a five-class target and should be interpreted separately.
 
 #figure(
   caption: [Comparison of the four neural network models],
@@ -703,7 +703,7 @@ The comparison table reports results for all four neural networks. The binary ne
     [Number of Classes], [2], [5], [2], [2],
 
     [*Overall Accuracy*],
-    [*91.6%*], [44.5%], [69.8%], [65.76%],
+    [*91.6%*], [44.5%], [69.8%], [65.75%],
 
     [*Balanced Accuracy*],
     [59.6%], [27.0%], [59.6%], [*66.7%*],
@@ -745,7 +745,7 @@ The predictive experiments addressed different levels of crash injury severity. 
 
 For logistic regression, test accuracy was 57.71% at the selected threshold. Recall for serious or fatal injuries was 64.36%, while precision was 18.99%. The six-rule classifier identified 71.19% of crashes involving any injury, at the cost of more false alarms than the three-rule classifier. These figures answer different classification questions and are not direct measures of relative model quality.
 
-For the six-input fatal/nonfatal neural network, test accuracy was 91.6%, while fatal recall was only 25.9%. For the five-class network, test accuracy was 44.5%, with low recall for serious and fatal injuries. The separate-input networks reported higher fatal recall in their final test confusion matrices, but their different test record counts prevent a controlled comparison of feature groups. The results do not support choosing a best modeling family solely from the reported accuracies.
+For the six-input fatal/nonfatal neural network, test accuracy was 91.6%, while fatal recall was only 25.9%. For the five-class network, test accuracy was 44.5%, with low recall for serious and fatal injuries. Fatal recall was higher in the reported test results for Models 3 and 4, but their different test record counts prevent a controlled comparison of feature groups. The results do not support choosing a best modeling family solely from the reported accuracies.
 
 The class imbalance is a central limitation. Fatal crashes represent a small fraction of the records, so high accuracy can be obtained even when fatal cases are rarely detected. Precision, recall, balanced accuracy, and confusion matrices are therefore needed in addition to overall accuracy. None of the current results demonstrates sufficient reliability for operational safety decisions.
 
