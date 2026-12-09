@@ -48,7 +48,7 @@ Traffic crashes are an important transportation safety concern because their con
 
 Previous studies have applied data science and machine learning methods to predict and assess traffic crash injury severity. Zhu et al. (2021) compared multilayer perceptron (MLP), XGBoost, and support vector machine (SVM) models for injury severity classification. Their study addressed class imbalance through oversampling and classification threshold adjustments to improve predictions across severity categories. Gu et al. (2023) investigated injury risk using NHTSA CRSS and FARS datasets and compared several machine learning models to assess injury severity based on crash characteristics and pre-crash indicators. More recently, Chen et al. (2026) reviewed 306 studies on machine learning applications for crash injury severity prediction and highlighted challenges related to class imbalance, model evaluation, and interpretability. These studies demonstrate the potential of data-driven approaches for analyzing crash severity, while emphasizing the difficulty of identifying less frequent severe and fatal outcomes.
 
-The analysis in this report has two parts. First, exploratory data analysis is used to describe crash patterns and compare injury outcomes across environmental conditions, time, location, and crash characteristics. Second, several machine learning techniques, including logistic regression, decision trees, and neural networks are evaluated for injury severity classification. Different prediction targets are included to examine related questions: whether any injury occurred, whether an injury was serious or fatal, whether a fatality occurred, and which of five severity categories applied. These targets reflect different levels of detail and different safety priorities. The results are interpreted separately because the models were not evaluated using identical targets and test sets.
+The analysis in this report has two parts. First, exploratory data analysis is used to describe crash patterns and compare injury outcomes across environmental conditions, time, location, and crash characteristics. Second, several machine learning techniques, including logistic regression, rule-based classifiers, and neural networks, are evaluated for injury severity classification. Different prediction targets are included to examine related questions: whether any injury occurred, whether an injury was serious or fatal, whether a fatality occurred, and which of five severity categories applied. These targets reflect different levels of detail and different safety priorities. The results are interpreted separately because the models were not evaluated using identical targets and test sets.
 
 The study is based on the National Highway Traffic Safety Administration (NHTSA) Crash Report Sampling System (CRSS). CRSS uses probability sampling to support national estimates of police-reported crashes. Previous studies have examined the association of crash injury severity with lighting, roadway conditions, alcohol involvement, and other crash characteristics. For example, #link("https://doi.org/10.1016/j.jsr.2015.12.003")[a study of rural two-lane roads] evaluated severity under different lighting conditions, while #link("https://doi.org/10.1080/15389588.2011.557110")[a study of major urban roadways] examined traditional and additional injury-severity predictors. These studies support examining environmental and crash-related variables, but their results do not establish causal effects in the present dataset.
 
@@ -508,7 +508,7 @@ The confusion matrix shows that 64.36% of serious or fatal crashes were identifi
 
 The selected variables provided limited information for distinguishing serious or fatal injuries from other crash outcomes. The analysis used unweighted crash records, whereas several EDA comparisons used CRSS survey weights. The reported test results therefore describe performance on the sampled records and should not be interpreted as nationally representative prediction accuracy.
 
-== Tree-Based Models
+== Rule-Based Classifiers
 
 === Model Introduction
 
@@ -547,7 +547,7 @@ Test accuracy was 56.67%, precision was 59.60%, and recall was 71.19%. It correc
 === Comparison of Decision Rules
 
 #figure(
-  caption: [Comparison of Model Performance of Decision-Tree Models with Three and Six Rules],
+  caption: [Comparison of the Three-Rule and Six-Rule Classifiers],
   table(
     columns: (1.6fr, 1fr, 1fr),
     align: (left, center, center),
@@ -756,3 +756,9 @@ The modeling experiments were limited to the 2020 subset and mostly used six ini
 The models also used different prediction targets and different data splits. A future study should select one common target, use a shared test set, and apply consistent evaluation metrics across logistic regression, learned tree models, and neural networks. Methods for handling class imbalance, tuning classification thresholds, and assessing performance across multiple years should also be evaluated. These steps would provide a stronger basis for selecting a final model.
 
 Overall, the analysis showed that several crash characteristics are associated with injury severity, but reliable prediction of the most severe outcomes remains challenging with the variables and methods considered here.
+
+= References
+
++ S. Zhu, K. Wang, and C. Li, "Crash Injury Severity Prediction Using an Ordinal Classification Machine Learning Approach," _International Journal of Environmental Research and Public Health_, vol. 18, no. 21, article 11564, 2021. #link("https://doi.org/10.3390/ijerph182111564")[DOI]
++ C. Gu, J. Xu, S. Li, C. Gao, and Y. Ma, "Injury Risk Assessment and Interpretation for Roadway Crashes Based on Pre-Crash Indicators and Machine Learning Methods," _Applied Sciences_, vol. 13, no. 12, article 6983, 2023. #link("https://doi.org/10.3390/app13126983")[DOI]
++ J. Chen, X. Meng, Z. Chen, C. Yuan, Y. Zhao, J. Zhang, and H. Hu, "Machine learning for traffic crash injury severity modelling: a systematic review integrating text mining analysis," _European Transport Research Review_, vol. 18, article 96, 2026. #link("https://doi.org/10.1186/s12544-026-00856-8")[DOI]
