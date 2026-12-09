@@ -469,69 +469,44 @@ Because these tasks have different class frequencies and were evaluated with dif
 
 === Objective and Data Preparation
 
-Logistic regression was used to classify crashes as serious or fatal injury (codes 3 and 4) versus all other included severity levels. This task was selected to examine whether the available predictors distinguish crashes with more severe outcomes. The severe-injury group represented 14.45% of the unweighted sample. Six predictor groups were encoded as 20 features: weather, lighting, time of day, urban or rural location, alcohol involvement, and vehicle count. The number of injured persons was excluded because it is a crash outcome.
+Logistic regression was used to classify crashes as serious or fatal injury (severity codes 3 and 4) or another severity level. The serious-or-fatal category represented 14.45% of the unweighted sample. Six groups of variables were used: weather, lighting, time of day, urban or rural location, alcohol involvement, and number of vehicles. After encoding, these variables provided 20 input features. The number of injuries was excluded because it is another crash outcome.
 
-Of the 54,544 eligible crashes, 34,908 (64%) were assigned to training, 8,727 (16%) to validation, and 10,909 (20%) to testing. Model settings and the classification threshold were selected using the validation data; the test set was reserved for final evaluation. This split differs from the splits used in the other modeling sections.
+Of the 54,544 eligible crashes, 34,908 (64%) were used for training, 8,727 (16%) for validation, and 10,909 (20%) for testing. The validation data were used for model selection. The test records were kept separate for the final evaluation. This split differs from the splits used for the other modeling approaches.
 
-=== Training and Validation
+=== Training Procedure
 
-The model was implemented in Julia as a single linear layer with a sigmoid function and trained for 3,000 steps using Zygote. The logistic regression output represents the model's estimated probability of the positive severity category. A learning rate of 0.20 led to faster convergence than 0.05, with training loss approaching 0.402. Standardizing the numerical inputs produced nearly unchanged validation performance (receiver operating characteristic area under the curve, ROC-AUC, 0.6533; precision-recall area under the curve, PR-AUC, 0.2629).
+The logistic regression model was implemented in Julia using a linear layer and a sigmoid function. The parameters were updated over 3,000 training steps using Zygote. The sigmoid output represented the estimated probability of a serious or fatal injury. Learning rates of 0.05 and 0.20 were examined. With a learning rate of 0.20, the training loss decreased more rapidly and approached 0.402.
 
 #figure(
   image("figures/fig1_logistic_convergence.png", width: 100%),
-  caption: [Logistic Regression Training Convergence. A learning rate of 0.20 learns faster than 0.05 and settles at a steady training error of ~0.402.]
+  caption: [Training loss for logistic regression with learning rates of 0.05 and 0.20.],
 ) <fig-lr-convergence>
 
-Five-fold cross-validation was performed on the training records. The mean ROC-AUC was 0.6276 ± 0.0095, and the mean PR-AUC was 0.2453 ± 0.0112. The relatively small variation across folds indicates consistent ranking performance for these training subsets, but does not establish that the predictions are sufficiently accurate for practical use.
+=== Test Results
 
-Regularization was also examined. An L2 penalty of 0.01 reduced validation ROC-AUC from 0.6500 to 0.6419. An L1 penalty of 0.001 retained seven nonzero features with a validation ROC-AUC of 0.6481. The unregularized model provided the highest tested validation ROC-AUC and was retained for the final evaluation.
-
-=== Test Results and Classification Threshold
-
-The test ROC-AUC was 0.6186, and the test PR-AUC was 0.2241. The latter exceeded the positive-class prevalence of 0.1363 in the test set. However, with the default threshold of 0.50, every test crash was classified as non-severe. This produced 86.37% accuracy but zero recall for serious or fatal crashes. Accuracy alone was therefore not an adequate measure of performance.
-
-#figure(
-  image("figures/fig2_cv_and_pr.png", width: 100%),
-  caption: [Cross-Validation ROC Curves (Left) and Final Test Precision-Recall Curve (Right). All five training folds cluster tightly around the average (0.628 ± 0.010), and test PR-AUC (0.224) beats the 0.136 majority baseline.]
-) <fig-lr-cv-pr>
-
-The classification threshold was adjusted using the validation set. A threshold of 0.125 produced the highest validation F1 score, where F1 combines precision and recall. On the test set, this threshold gave 57.71% accuracy, 18.99% precision, 64.36% recall, and F1 = 0.2932. This means 957 of the 1,487 serious or fatal crashes were identified, with 4,083 non-severe crashes incorrectly classified as severe. A class-weighted alternative at threshold 0.50 achieved 68.45% accuracy and 43.58% recall. The threshold choice therefore involved a trade-off between detecting severe crashes and limiting false alarms.
-
-#figure(
-  image("figures/fig3_logistic_thresholds-1.png", width: 90%),
-  caption: [Score Trade-Offs Across Cutoffs. Lowering the cutoff from 0.500 to the validation-best 0.125 trades overall accuracy for higher severe-crash recall and the best F1 score.]
-) <fig-lr-thresholds>
+A probability threshold of 0.125, selected using the validation data, was applied to the test predictions. Test accuracy was 57.71%, precision was 18.99%, and recall was 64.36% for serious or fatal injuries. Of the 1,487 crashes in the serious-or-fatal category, 957 were correctly classified and 530 were missed. Among the 9,422 crashes in the other categories, 5,339 were correctly classified and 4,083 were incorrectly classified as serious or fatal.
 
 #figure(
   table(
-    columns: 7,
-    align: (left, center, center, center, center, center, center),
-    [*Model / Strategy*], [*Cutoff ($t$)*], [*Accuracy*], [*Precision*], [*Recall*], [*F1 Score*], [*Confusion Matrix (TP / FP / TN / FN)*],
-    [Majority Baseline], [—], [86.37%], [0.00%], [0.00%], [0.0000], [0 / 0 / 9,422 / 1,487],
-    [Standard LR (Default)], [0.500], [86.37%], [0.00%], [0.00%], [0.0000], [0 / 0 / 9,422 / 1,487],
-    [Standard LR (Conservative)], [0.200], [80.36%], [25.56%], [23.07%], [0.2425], [343 / 999 / 8,423 / 1,144],
-    [Standard LR (Balanced)], [0.150], [70.07%], [20.21%], [40.55%], [0.2697], [603 / 2,381 / 7,041 / 884],
-    [*Standard LR (Val-Best)*], [*0.125*], [*57.71%*], [*18.99%*], [*64.36%*], [*0.2932*], [*957 / 4,083 / 5,339 / 530*],
-    [Class-Weighted LR (5.9× Weight)], [0.500], [68.45%], [19.93%], [43.58%], [0.2735], [648 / 2,603 / 6,819 / 839],
+    columns: (1.3fr, 1fr, 1fr),
+    align: (left, center, center),
+    inset: 7pt,
+    table.header(
+      [*Actual injury category*],
+      [*Predicted other*],
+      [*Predicted serious/fatal*],
+    ),
+    [Other], [5,339], [4,083],
+    [Serious or fatal], [530], [957],
   ),
-  caption: [Final Test Set Scores Across Cutoffs and Imbalance Methods ($N = 10,909$).]
-) <tbl-lr-results>
+  caption: [Logistic regression confusion matrix for the 10,909 test crashes.],
+) <tbl-lr-confusion>
 
-=== Predictor Effects and Limitations
+The confusion matrix shows that 64.36% of serious or fatal crashes were identified, but many crashes from the other categories were incorrectly classified as serious or fatal. As a result, precision was low. This difference between recall and precision is important when interpreting the classification results.
 
-The fitted coefficients were positive for alcohol involvement (+1.06), unlighted darkness (+0.61), and lighted darkness (+0.38), and negative for vehicle count (-1.10), under the selected feature coding. These coefficients indicate associations in the fitted model, not causal effects. Removing vehicle count, alcohol, or lighting reduced validation ROC-AUC by 0.0262, 0.0226, and 0.0187, respectively. Interaction terms produced only a small increase in validation PR-AUC (0.2623 to 0.2644).
+=== Discussion
 
-#figure(
-  image("figures/fig4_logistic_weights_labeled.png", width: 110%),
-  caption: [Learned Logistic Regression Weights. Red bars raise severe injury risk (led by alcohol involvement and dark roads); blue bars lower risk (led by multi-car crashes and snow/rain).]
-) <fig-lr-weights>
-
-#figure(
-  image("figures/fig6_feature_ablation.png", width: 115%),
-  caption: [Feature Ablation Impact on Validation ROC-AUC. Removing vehicle count, alcohol, or lighting causes the biggest drops in validation score, while removing time of day gives a tiny gain (+0.0009).]
-) <fig-lr-ablation>
-
-The model offers an interpretable baseline but has limited ability to identify severe crashes without substantial false alarms. The analysis used unweighted sampled records, whereas the EDA reported survey-weighted national proportions. Additional predictors and survey-aware evaluation would be needed before drawing national predictive conclusions.
+The selected variables provided limited information for distinguishing serious or fatal injuries from other crash outcomes. The analysis used unweighted crash records, whereas several EDA comparisons used CRSS survey weights. The reported test results therefore describe performance on the sampled records and should not be interpreted as nationally representative prediction accuracy.
 
 == Tree-Based Models
 
@@ -556,7 +531,7 @@ The first model predicted an injury based on three conditions: one vehicle invol
   caption: [Confusion matrix for the three-rule classification model.],
 )
 
-The model achieved 57.03% accuracy, 64.40% precision, and 52.68% recall. It correctly identified 3,231 injury crashes but missed 2,902 injury crashes. These results indicate that the model produced relatively fewer false alarms but failed to identify many actual injuries.
+Test accuracy was 57.03%, precision was 64.40%, and recall was 52.68%. It correctly identified 3,231 injury crashes but missed 2,902 injury crashes. These results indicate that the model produced relatively fewer false alarms but failed to identify many actual injuries.
 
 === Model 2: Six Decision Rules
 
@@ -567,7 +542,7 @@ The second model added weather conditions, crash time, and urban or rural locati
   caption: [Confusion matrix for the six-rule classification model.],
 )
 
-The model achieved 56.67% accuracy, 59.60% precision, and 71.19% recall. It correctly identified 4,366 injury crashes and missed 1,767. Although its accuracy was slightly lower, the additional rules increased the proportion of injury crashes detected.
+Test accuracy was 56.67%, precision was 59.60%, and recall was 71.19%. It correctly identified 4,366 injury crashes and missed 1,767. Although its accuracy was slightly lower, the additional rules increased the proportion of injury crashes detected.
 
 === Comparison of Decision Rules
 
@@ -634,7 +609,7 @@ The first model was developed to classify crashes into two categories: fatal and
 
 The test accuracy was 91.6%, but the confusion matrix shows substantial errors in the rare fatal category. Among the 212 fatal crashes in the test dataset, 55 were correctly identified, while 157 were incorrectly classified as nonfatal. In addition, 531 nonfatal crashes were incorrectly classified as fatal. The recall for fatal crashes was 25.9%, and the precision was 9.4%. Therefore, most fatal crashes were not detected, and a large proportion of crashes predicted as fatal were actually nonfatal.
 
-This result is mainly related to the imbalance between the two categories. The test dataset contains 7,970 nonfatal crashes and only 212 fatal crashes. A model that classifies every crash as nonfatal would achieve approximately 97.4% accuracy without identifying any fatal crash. Therefore, accuracy alone is not sufficient for evaluating this model. Recall, precision, and the confusion matrix provide additional information about its performance.
+This result is mainly related to the imbalance between the two categories. The test dataset contains 7,970 nonfatal crashes and only 212 fatal crashes. Classifying every crash as nonfatal would result in approximately 97.4% accuracy without identifying any fatal crash. Therefore, accuracy alone is not sufficient for evaluating this model. Recall, precision, and the confusion matrix provide additional information about its performance.
 
 The results indicate that the model can identify some fatal crashes, but its performance is still limited. Further improvements are required to increase the detection of fatal crashes while reducing incorrect predictions.
 
@@ -768,9 +743,9 @@ The predictive experiments addressed different levels of crash injury severity. 
 
 == Interpretation of Model Performance
 
-Logistic regression showed moderate ability to rank serious or fatal crashes, with a test ROC-AUC of 0.6186. At the validation-selected threshold, 64.36% of serious or fatal crashes were identified, but precision was only 18.99%. The six-rule classifier identified 71.19% of crashes involving any injury, at the cost of more false alarms than the three-rule classifier. These figures answer different classification questions and are not direct measures of relative model quality.
+For logistic regression, test accuracy was 57.71% at the selected threshold. Recall for serious or fatal injuries was 64.36%, while precision was 18.99%. The six-rule classifier identified 71.19% of crashes involving any injury, at the cost of more false alarms than the three-rule classifier. These figures answer different classification questions and are not direct measures of relative model quality.
 
-For neural networks, the six-input fatal/nonfatal model achieved 91.6% accuracy but detected only 25.9% of fatal crashes. The five-class network achieved 44.5% accuracy, with low recall for serious and fatal injuries. The separate-input networks reported higher fatal recall in their final test confusion matrices, but their different test record counts prevent a controlled comparison of feature groups. The results do not support choosing a best modeling family solely from the reported accuracies.
+For the six-input fatal/nonfatal neural network, test accuracy was 91.6%, while fatal recall was only 25.9%. For the five-class network, test accuracy was 44.5%, with low recall for serious and fatal injuries. The separate-input networks reported higher fatal recall in their final test confusion matrices, but their different test record counts prevent a controlled comparison of feature groups. The results do not support choosing a best modeling family solely from the reported accuracies.
 
 The class imbalance is a central limitation. Fatal crashes represent a small fraction of the records, so high accuracy can be obtained even when fatal cases are rarely detected. Precision, recall, balanced accuracy, and confusion matrices are therefore needed in addition to overall accuracy. None of the current results demonstrates sufficient reliability for operational safety decisions.
 
