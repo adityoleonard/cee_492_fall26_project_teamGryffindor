@@ -487,20 +487,9 @@ The logistic regression model was implemented in Julia using a linear layer and 
 A probability threshold of 0.125, selected using the validation data, was applied to the test predictions. Test accuracy was 57.71%, precision was 18.99%, and recall was 64.36% for serious or fatal injuries. Of the 1,487 crashes in the serious-or-fatal category, 957 were correctly classified and 530 were missed. Among the 9,422 crashes in the other categories, 5,339 were correctly classified and 4,083 were incorrectly classified as serious or fatal.
 
 #figure(
-  table(
-    columns: (1.3fr, 1fr, 1fr),
-    align: (left, center, center),
-    inset: 7pt,
-    table.header(
-      [*Actual injury category*],
-      [*Predicted other*],
-      [*Predicted serious/fatal*],
-    ),
-    [Other], [5,339], [4,083],
-    [Serious or fatal], [530], [957],
-  ),
-  caption: [Logistic regression confusion matrix for the 10,909 test crashes.],
-) <tbl-lr-confusion>
+  image("figures/LogReg_Confusion_Matrix.png", width: 113%),
+  caption: [(a) Confusion matrix, and (b) Normalized confusion matrix for the logistic regression model.],
+)
 
 The confusion matrix shows that 64.36% of serious or fatal crashes were identified, but many crashes from the other categories were incorrectly classified as serious or fatal. As a result, precision was low. This difference between recall and precision is important when interpreting the classification results.
 
