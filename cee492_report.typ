@@ -487,20 +487,9 @@ The logistic regression model was implemented in Julia using a linear layer and 
 A probability threshold of 0.125, selected using the validation data, was applied to the test predictions. Test accuracy was 57.71%, precision was 18.99%, and recall was 64.36% for serious or fatal injuries. Of the 1,487 crashes in the serious-or-fatal category, 957 were correctly classified and 530 were missed. Among the 9,422 crashes in the other categories, 5,339 were correctly classified and 4,083 were incorrectly classified as serious or fatal.
 
 #figure(
-  table(
-    columns: (1.3fr, 1fr, 1fr),
-    align: (left, center, center),
-    inset: 7pt,
-    table.header(
-      [*Actual injury category*],
-      [*Predicted other*],
-      [*Predicted serious/fatal*],
-    ),
-    [Other], [5,339], [4,083],
-    [Serious or fatal], [530], [957],
-  ),
-  caption: [Logistic regression confusion matrix for the 10,909 test crashes.],
-) <tbl-lr-confusion>
+  image("figures/LogReg_Confusion_Matrix.png", width: 113%),
+  caption: [(a) Confusion matrix, and (b) Normalized confusion matrix for the logistic regression model.],
+)
 
 The confusion matrix shows that 64.36% of serious or fatal crashes were identified, but many crashes from the other categories were incorrectly classified as serious or fatal. As a result, precision was low. This difference between recall and precision is important when interpreting the classification results.
 
@@ -748,6 +737,8 @@ For logistic regression, test accuracy was 57.71% at the selected threshold. Rec
 For the six-input fatal/nonfatal neural network, test accuracy was 91.6%, while fatal recall was only 25.9%. For the five-class network, test accuracy was 44.5%, with low recall for serious and fatal injuries. Fatal recall was higher in the reported test results for Models 3 and 4, but their different test record counts prevent a controlled comparison of feature groups. The results do not support choosing a best modeling family solely from the reported accuracies.
 
 The class imbalance is a central limitation. Fatal crashes represent a small fraction of the records, so high accuracy can be obtained even when fatal cases are rarely detected. Precision, recall, balanced accuracy, and confusion matrices are therefore needed in addition to overall accuracy. None of the current results demonstrates sufficient reliability for operational safety decisions.
+
+From a practical perspective, the developed models are expected to support transportation agencies in conducting preliminary crash severity screening and identifying crash characteristics associated with severe injuries. One potential application is emergency response planning, in which predicted crash severity could help emergency dispatchers prioritize reported crashes and determine the required resources, such as ambulances and rescue personnel. However, the current models are not sufficiently reliable for such operational applications due to their relatively low recall or precision for severe injury categories. Missing severe cases may delay emergency response, while false alarms may lead to inefficient resource allocation. Furthermore, some predictor variables may not be available when an accident is initially reported. Therefore, the current models are more suitable for preliminary traffic safety analysis, while further improvement and validation are required before their implementation as operational decision-support tools.
 
 == Limitations and Future Work
 
